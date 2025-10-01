@@ -1,0 +1,320 @@
+-- Services
+local a=game:GetService("Players")
+local b=game:GetService("RunService")
+local c=game:GetService("UserInputService")
+local d=game:GetService("VirtualInputManager")
+local e=game:GetService("TweenService")
+local f=game:GetService("Workspace")
+
+-- Player
+local g=a.LocalPlayer
+local h=g.Character or g.CharacterAdded:Wait()
+local i=h:WaitForChild("HumanoidRootPart")
+
+-- Flags
+local j=false
+local k={["ออโต้ฟาร์ม"]=false}
+local l={Z=0.5,X=1,C=1.5}
+local m={Z=0,X=0,C=0}
+
+-- Helper
+local function n(o,p)return(o-p).Magnitude end
+local function t(u)
+	local v=tick()
+	if v-m[u]>=l[u]then
+		m[u]=v
+		d:SendKeyEvent(true,Enum.KeyCode[u],false,game)
+		d:SendKeyEvent(false,Enum.KeyCode[u],false,game)
+	end
+end
+
+-- Highlight ESP
+local q=Instance.new("Highlight")
+q.FillColor=Color3.fromRGB(255,0,0)
+q.FillTransparency=0.5
+q.OutlineColor=Color3.fromRGB(255,255,255)
+q.OutlineTransparency=0
+q.Enabled=false
+q.Parent=f
+
+-- Name Billboard
+local r=Instance.new("BillboardGui")
+r.Size=UDim2.new(0,100,0,50)
+r.AlwaysOnTop=true
+r.StudsOffset=Vector3.new(0,3,0)
+r.Parent=f
+
+local s=Instance.new("TextLabel")
+s.Size=UDim2.new(1,0,1,0)
+s.BackgroundTransparency=1
+s.TextColor3=Color3.fromRGB(255,255,255)
+s.Font=Enum.Font.GothamBold
+s.TextSize=14
+s.Text=""
+s.Parent=r
+
+-- GUI
+local w=Instance.new("ScreenGui")
+w.Name="ModernGrayUI"
+w.Parent=g:WaitForChild("PlayerGui")
+
+local x=Instance.new("Frame")
+x.Size=UDim2.new(0,650,0,450)
+x.Position=UDim2.new(0.5,0,0.5,0)
+x.AnchorPoint=Vector2.new(0.5,0.5)
+x.BackgroundColor3=Color3.fromRGB(0,0,0)
+x.BackgroundTransparency=0.3
+x.BorderSizePixel=0
+x.ClipsDescendants=true
+x.ZIndex=1
+x.Parent=w
+
+local y=Instance.new("UIStroke")
+y.Thickness=2
+y.Color=Color3.fromRGB(160,160,160)
+y.Parent=x
+
+local z=Instance.new("UICorner")
+z.CornerRadius=UDim.new(0,12)
+z.Parent=x
+
+-- Title
+local A=Instance.new("TextLabel")
+A.Size=UDim2.new(0,200,0,30)
+A.Position=UDim2.new(0,20,0,10)
+A.BackgroundTransparency=1
+A.Text="Taitan HUB"
+A.TextColor3=Color3.fromRGB(255,255,255)
+A.Font=Enum.Font.GothamBold
+A.TextSize=24
+A.TextXAlignment=Enum.TextXAlignment.Left
+A.Parent=x
+
+-- Rainbow effect
+spawn(function()
+	local B=0
+	while true do
+		B=B+1
+		if B>360 then B=0 end
+		A.TextColor3=Color3.fromHSV(B/360,1,1)
+		wait(0.03)
+	end
+end)
+
+-- Avatar
+local C=60
+local D=Instance.new("Frame")
+D.Size=UDim2.new(0,C,0,C)
+D.Position=UDim2.new(0,10,1,-C-10)
+D.BackgroundTransparency=1
+D.Parent=x
+
+local E=Instance.new("ImageLabel")
+E.Size=UDim2.new(1,0,1,0)
+E.BackgroundColor3=Color3.fromRGB(50,50,50)
+E.BorderSizePixel=0
+E.ScaleType=Enum.ScaleType.Crop
+E.Parent=D
+
+local F=Instance.new("UICorner")
+F.CornerRadius=UDim.new(0,12)
+F.Parent=E
+
+local G=Instance.new("UIStroke")
+G.Thickness=2
+G.Color=Color3.fromRGB(160,160,160)
+G.Parent=E
+
+local thumb=a:GetUserThumbnailAsync(g.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size100x100)
+E.Image=thumb
+
+-- Top Buttons
+local function H(I,J)
+	local K=Instance.new("TextButton")
+	K.Size=UDim2.new(0,35,0,35)
+	K.Position=UDim2.new(1,-J,0,5)
+	K.Text=I
+	K.TextColor3=Color3.fromRGB(200,200,200)
+	K.Font=Enum.Font.GothamBold
+	K.TextSize=22
+	K.BackgroundColor3=Color3.fromRGB(50,50,50)
+	K.BorderSizePixel=0
+	K.Parent=x
+	local L=Instance.new("UICorner")
+	L.CornerRadius=UDim.new(0,6)
+	L.Parent=K
+	return K
+end
+
+local M=H("✕",45)
+local N=H("—",90)
+
+-- Content Frame
+local contentFrame = Instance.new("Frame")
+contentFrame.Size = UDim2.new(0,500,0,380)
+contentFrame.Position = UDim2.new(0,140,0,60)
+contentFrame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+contentFrame.BackgroundTransparency = 0.3
+contentFrame.BorderSizePixel = 0
+contentFrame.Parent = x
+
+local contentCorner = Instance.new("UICorner")
+contentCorner.CornerRadius = UDim.new(0,8)
+contentCorner.Parent = contentFrame
+
+-- Tabs
+local U={}
+local function V(W)
+	local X=Instance.new("TextButton")
+	X.Size=UDim2.new(0,120,0,35)
+	X.Position=UDim2.new(0,10,0,60+(#U*(35+5)))
+	X.BackgroundColor3=Color3.fromRGB(50,50,50)
+	X.BorderSizePixel=0
+	X.Text=W
+	X.TextColor3=Color3.fromRGB(255,255,255)
+	X.Font=Enum.Font.GothamBold
+	X.TextSize=18
+	X.Parent=x
+
+	local Y=Instance.new("UICorner")
+	Y.CornerRadius=UDim.new(0,6)
+	Y.Parent=X
+
+	X.MouseButton1Click:Connect(function()
+		for _,Z in pairs(U) do Z.BackgroundColor3=Color3.fromRGB(50,50,50) end
+		X.BackgroundColor3=Color3.fromRGB(80,80,80)
+		contentFrame:ClearAllChildren()
+		local function a1(a2,a3)
+			local container=Instance.new("Frame")
+			container.Size=UDim2.new(1,-20,0,60)
+			container.Position=UDim2.new(0,10,0,(a3-1)*70)
+			container.BackgroundColor3=Color3.fromRGB(40,40,40)
+			container.BorderSizePixel=0
+			container.Parent=contentFrame
+
+			local corner=Instance.new("UICorner")
+			corner.CornerRadius=UDim.new(0,10)
+			corner.Parent=container
+
+			local stroke=Instance.new("UIStroke")
+			stroke.Thickness=1
+			stroke.Color=Color3.fromRGB(90,90,90)
+			stroke.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
+			stroke.Parent=container
+
+			local label=Instance.new("TextLabel")
+			label.Size=UDim2.new(0,300,1,0)
+			label.Position=UDim2.new(0,10,0,0)
+			label.BackgroundTransparency=1
+			label.Text=a2
+			label.TextColor3=Color3.fromRGB(255,255,255)
+			label.Font=Enum.Font.GothamBold
+			label.TextSize=18
+			label.TextXAlignment=Enum.TextXAlignment.Left
+			label.Parent=container
+
+			local switchFrame=Instance.new("Frame")
+			switchFrame.Size=UDim2.new(0,50,0,30)
+			switchFrame.Position=UDim2.new(1,-70,0.5,-15)
+			switchFrame.BackgroundColor3=Color3.fromRGB(60,60,60)
+			switchFrame.BorderSizePixel=0
+			switchFrame.Parent=container
+
+			local switchCorner=Instance.new("UICorner")
+			switchCorner.CornerRadius=UDim.new(0,12)
+			switchCorner.Parent=switchFrame
+
+			local toggle=Instance.new("Frame")
+			toggle.Size=UDim2.new(0,26,0,26)
+			toggle.Position=UDim2.new(0,2,0,2)
+			toggle.BackgroundColor3=Color3.fromRGB(200,200,200)
+			toggle.BorderSizePixel=0
+			toggle.Parent=switchFrame
+
+			local toggleCorner=Instance.new("UICorner")
+			toggleCorner.CornerRadius=UDim.new(0,12)
+			toggleCorner.Parent=toggle
+
+			local toggled = k[a2]
+			if toggled then
+				toggle.Position = UDim2.new(0,26,0,2)
+				toggle.Size = UDim2.new(0,28,0,28)
+				toggle.BackgroundColor3 = Color3.fromRGB(0,255,0)
+			end
+
+			switchFrame.InputBegan:Connect(function(input)
+				if input.UserInputType==Enum.UserInputType.MouseButton1 then
+					toggled = not toggled
+					k[a2] = toggled
+					if toggled then
+						toggle:TweenPosition(UDim2.new(0,26,0,2),"Out","Quad",0.2,true)
+						toggle:TweenSize(UDim2.new(0,28,0,28),"Out","Quad",0.2,true)
+						toggle.BackgroundColor3=Color3.fromRGB(0,255,0)
+					else
+						toggle:TweenPosition(UDim2.new(0,2,0,2),"Out","Quad",0.2,true)
+						toggle:TweenSize(UDim2.new(0,26,0,26),"Out","Quad",0.2,true)
+						toggle.BackgroundColor3=Color3.fromRGB(200,200,200)
+					end
+					if a2=="ออโต้ฟาร์ม" then j=toggled end
+				end
+			end)
+		end
+
+		if W=="ทั่วไป" then
+			a1("ออโต้ฟาร์ม",1)
+		elseif W=="ตั้งค่า" then
+			local label=Instance.new("TextLabel")
+			label.Size=UDim2.new(1,-20,0,30)
+			label.Position=UDim2.new(0,10,0,20)
+			label.BackgroundTransparency=1
+			label.Text="นี่คือแท็บตั้งค่า"
+			label.TextColor3=Color3.fromRGB(255,255,255)
+			label.Font=Enum.Font.GothamBold
+			label.TextSize=18
+			label.Parent=contentFrame
+		end
+	end)
+	table.insert(U,X)
+end
+
+V("ทั่วไป")
+V("ตั้งค่า")
+
+-- Auto Farm Logic
+b.RenderStepped:Connect(function()
+	if j then
+		local cam=f:FindFirstChild("Camera") or f
+		local closest,nilDist=nil,math.huge
+		for _,part in ipairs(cam:GetChildren()) do
+			if part:IsA("BasePart") and part.Name~="debug" and not string.find(part.Name:lower(),"pass") and not string.find(part.Name:lower(),"visual") then
+				local dist=n(i.Position,part.Position)
+				if dist<nilDist then
+					nilDist=dist
+					closest=part
+				end
+			end
+		end
+		if closest then
+			q.Adornee=closest
+			q.Enabled=true
+			r.Adornee=closest
+			s.Text=string.format("%s\n%.1f studs",closest.Name,nilDist)
+			i.CFrame=CFrame.new(closest.Position+Vector3.new(0,3,0))
+			for _,key in ipairs({"Z","X","C"}) do t(key) end
+		else
+			q.Enabled=false
+			r.Adornee=nil
+		end
+	else
+		q.Enabled=false
+		r.Adornee=nil
+	end
+end)
+
+-- Hotkey N
+c.InputBegan:Connect(function(input,gpe)
+	if not gpe and input.KeyCode==Enum.KeyCode.N then
+		j=not j
+		k["ออโต้ฟาร์ม"]=j
+	end
+end)
